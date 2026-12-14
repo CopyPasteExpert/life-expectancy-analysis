@@ -24,3 +24,19 @@ def r_squared(y: np.ndarray, y_pred: np.ndarray) -> float:
     residual_ss = np.sum((y - y_pred) ** 2)
     total_ss = np.sum((y - y.mean()) ** 2)
     return 1 - residual_ss / total_ss
+
+
+def fit_gradient_descent(
+    features: np.ndarray, y: np.ndarray, alpha: float = 0.1, n_steps: int = 5000
+) -> tuple[np.ndarray, list[float]]:
+    """Return the coefficients found by gradient descent and the loss at each step."""
+    X = add_intercept(features)
+    beta = np.zeros(X.shape[1])
+    losses = []
+    for _ in range(n_steps):
+        y_pred = X @ beta
+        loss = np.mean((y - y_pred) ** 2)
+        losses.append(loss)
+        gradient = -2 * X.T @ (y - y_pred) / len(y)
+        beta -= alpha * gradient
+    return beta, losses
