@@ -37,4 +37,4 @@ jupyter notebook life_expectancy.ipynb
 Then select **Run All**. No internet connection is needed for the data, because it is saved in `data/`.
 
 ## Author
-Ivan Velev
+Ivan Velev. Final exam project for the data science course at SoftUni, December 2026.
