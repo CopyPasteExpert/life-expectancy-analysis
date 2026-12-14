@@ -19,7 +19,6 @@ WB_INDICATORS = {
 
 def fetch_world_bank_indicator(code: str, year: int) -> pd.DataFrame:
     """Download one World Bank indicator for all countries in a given year.
-
     Returns a DataFrame with columns ``iso3`` and ``value``.
     """
     params = {"date": year, "format": "json", "per_page": 20000}
@@ -36,7 +35,6 @@ def fetch_world_bank_indicator(code: str, year: int) -> pd.DataFrame:
 
 def fetch_who_life_expectancy(year: int) -> pd.DataFrame:
     """Download WHO life expectancy at birth (both sexes) for a given year.
-
     Returns a DataFrame with columns ``iso3`` and ``life_expectancy``.
     """
     params = {"$filter": f"TimeDim eq {year} and Dim1 eq 'SEX_BTSX'"}
@@ -54,7 +52,6 @@ def fetch_who_life_expectancy(year: int) -> pd.DataFrame:
 
 def load_cached(name: str, fetch_func, *args) -> pd.DataFrame:
     """Return data/<name>.csv if it exists; otherwise download it and save it.
-
     Caching makes the notebook reproducible even if an API is unavailable.
     """
     path = DATA_DIR / f"{name}.csv"
@@ -63,4 +60,12 @@ def load_cached(name: str, fetch_func, *args) -> pd.DataFrame:
     df = fetch_func(*args)
     df.to_csv(path, index=False)
     return df
-    
+
+
+def merge_sources(life: pd.DataFrame, wb_tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Join the WHO table with every World Bank table on the country code."""
+    merged = life
+    for name, table in wb_tables.items():
+        renamed = table.rename(columns={"value": name})
+        merged = merged.merge(renamed, on="iso3", how="inner")
+    return merged
